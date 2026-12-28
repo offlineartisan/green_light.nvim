@@ -1,0 +1,36 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, cond, eqb, false, length, leb, ltb, max, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌
+from native.List use get_elem?
+
+-- Maximum start_row <= target among rows[0..k), or 0 if none exists (paired with found flag).
+abbrev pub best_row_spec : List ℕ → ℕ → ℕ → (Bool × ℕ)
+best_row_spec _ _ zero = (false, 0)
+best_row_spec rows target (suc k) =
+  let prev = best_row_spec rows target k in
+  elim (get_elem? rows k) [
+    None ↦ prev
+  | Some r ↦
+      cond (leb r target)
+        (cond prev.0 (true, max prev.1 r) (true, r))
+        prev
+  ]
+
+-- Spec for whether any row in rows[0..k) equals `r`.
+abbrev pub has_row_spec : List ℕ → ℕ → ℕ → Bool
+has_row_spec _ _ zero = false
+has_row_spec rows r (suc k) =
+  elim (get_elem? rows k) [
+    None ↦ has_row_spec rows r k
+  | Some v ↦ cond (eqb v r) true (has_row_spec rows r k)
+  ]
+
+-- Spec for sparse codelens filtering: count of lenses with line <= num_lines.
+abbrev pub count_in_range_spec : List ℕ → ℕ → ℕ → ℕ
+count_in_range_spec _ _ zero = 0
+count_in_range_spec lines num_lines (suc k) =
+  let prev = count_in_range_spec lines num_lines k in
+  elim (get_elem? lines k) [
+    None ↦ prev
+  | Some l ↦ cond (leb l num_lines) (prev + 1) prev
+  ]

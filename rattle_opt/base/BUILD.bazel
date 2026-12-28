@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "green_light_base",
+    deps = ["@rattle//library/std"],
+    visibility = ["//:__subpackages__"],
+)
+
+rattle_test(
+    name = "green_light_base_test",
+    size = "small",
+    crate = ":green_light_base",
+)

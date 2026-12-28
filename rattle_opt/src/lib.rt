@@ -1,0 +1,23 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for verified `green_light_base` and `green_light_opt` kernels.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn green_light_rattle_has_row_base(rows: &[u32], row: u32) -> u32 {
+    if green_light_base::has_row_base(rows, row) { 1 } else { 0 }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn green_light_rattle_find_best_opt(
+    rows: &[u32],
+    target: u32,
+    out_row: &mut [u32],
+) -> u32
+    requires { 1 ≤ length out_row.old }
+    ensures { length out_row.new ≡ length out_row.old }
+{
+    let (found, best) = green_light_opt::find_best_row_opt(rows, target);
+    out_row[0] = best;
+    if found { 1 } else { 0 }
+}

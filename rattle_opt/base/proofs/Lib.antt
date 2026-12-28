@@ -1,0 +1,27 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.green_light_base.specs use has_row_spec
+from Rattle.green_light_base.crate.needs use has_row_base-returns-then-rows-row-goal
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, Some, inl, inr, length, true, ℕ, ◌<◌, ◌≤◌, ◌≡◌, ◌⊎◌
+from native.List use get_elem?
+from std.Path use sym
+
+pub has_row_true_mono : (rows : List ℕ) (r k n : ℕ) → k ≤ n → has_row_spec rows r k ≡ true → has_row_spec rows r n ≡ true
+has_row_true_mono rows r k zero hle h = grind (hle, h)
+has_row_true_mono rows r k (suc n) hle h =
+  let cases : (k ≡ suc n) ⊎ (k ≤ n) = omega in
+  elim cases [
+    inl eq ↦ rw (← eq) h
+  | inr le ↦ grind (has_row_true_mono rows r k n le h)
+  ]
+
+pub ruleset default_tactic = (with_elements)
+
+pub has_row_base-returns-then-rows-row {𝓁} : has_row_base-returns-then-rows-row-goal {𝓁}
+has_row_base-returns-then-rows-row known =
+  let step : has_row_spec known.args.rows.now known.args.row (suc known.scan.i) ≡ true =
+    grind (known.element-rows.is, known.if-rows-row.is) in
+  sym (has_row_true_mono known.args.rows.now known.args.row (suc known.scan.i) (length known.args.rows.now) omega step)

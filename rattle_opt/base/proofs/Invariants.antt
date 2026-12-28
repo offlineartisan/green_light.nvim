@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.green_light_base.crate.given use count_in_range_base-given, has_row_base-given
+from Rattle.green_light_base.specs use count_in_range_spec, has_row_spec
+from RattleGenerated.Prelude use false, length, ◌-◌, ◌≤◌, ◌≡◌
+
+abbrev pub has_row_base {𝓁} : has_row_base-given {𝓁, _}
+has_row_base = record {
+  scan = λ now.
+    (now.i ≤ length now.rows.now)
+    × (has_row_spec now.rows.now now.row now.i ≡ false);
+  scan-measure = λ now. length now.rows - now.i;
+}
+
+abbrev pub count_in_range_base {𝓁} : count_in_range_base-given {𝓁, _}
+count_in_range_base = record {
+  cnt = λ now.
+    (now.i ≤ length now.lens_lines.now)
+    × (now.count ≤ now.i)
+    × (now.count ≡ count_in_range_spec now.lens_lines.now now.num_lines now.i);
+  cnt-measure = λ now. length now.lens_lines - now.i;
+}

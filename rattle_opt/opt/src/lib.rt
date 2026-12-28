@@ -1,0 +1,46 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Single-pass O(C) test-case row lookup replacing O(L * C) row-by-row scan,
+//! proved against `best_row_spec`.
+
+ghost {
+    from Rattle.green_light_base.specs use best_row_spec
+};
+
+/// Single-pass O(C) lookup returning `(found, max_start_row)` with `start_row <= target`.
+pub fn find_best_row_opt(rows: &[u32], target: u32) -> (bool, u32)
+    ensures {
+        (result.0 ≡ (best_row_spec rows.now target (length rows.now)).0)
+        × (result.1 ≡ (best_row_spec rows.now target (length rows.now)).1)
+    }
+{
+    let mut found = false;
+    let mut best: u32 = 0;
+    let mut i: usize = 0;
+    'find: while i < rows.len() {
+        let r = rows[i];
+        if r <= target {
+            if !found || r > best {
+                found = true;
+                best = r;
+            }
+        }
+        i += 1;
+    }
+    (found, best)
+}
+
+#[test]
+fn test_find_best_row_opt() {
+    let rows: [u32; 4] = [0, 14, 5, 22];
+    let (ok0, r0) = find_best_row_opt(&rows, 0);
+    assert!(ok0 && r0 == 0);
+    let (ok1, r1) = find_best_row_opt(&rows, 13);
+    assert!(ok1 && r1 == 5);
+    let (ok2, r2) = find_best_row_opt(&rows, 100);
+    assert!(ok2 && r2 == 22);
+    let rows2: [u32; 2] = [10, 20];
+    let (ok3, _) = find_best_row_opt(&rows2, 5);
+    assert!(!ok3);
+}

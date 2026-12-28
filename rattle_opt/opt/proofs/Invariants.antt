@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.green_light_opt.crate.given use find_best_row_opt-given
+from Rattle.green_light_base.specs use best_row_spec
+from RattleGenerated.Prelude use length, ◌-◌, ◌≤◌, ◌≡◌
+
+abbrev pub find_best_row_opt {𝓁} : find_best_row_opt-given {𝓁, _}
+find_best_row_opt = record {
+  find = λ now.
+    (now.i ≤ length now.rows.now)
+    × (now.found ≡ (best_row_spec now.rows.now now.target now.i).0)
+    × (now.best ≡ (best_row_spec now.rows.now now.target now.i).1);
+  find-measure = λ now. length now.rows - now.i;
+}

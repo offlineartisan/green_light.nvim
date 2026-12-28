@@ -1,0 +1,43 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Baseline models for green_light.nvim test-case row lookup and codelens line filtering.
+
+/// Checks if any case in `rows` starts at `row`.
+pub fn has_row_base(rows: &[u32], row: u32) -> bool
+    ensures { result ≡ specs.has_row_spec rows.now row (length rows.now) }
+{
+    let mut i: usize = 0;
+    'scan: while i < rows.len() {
+        if rows[i] == row {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Counts lenses whose line is within `0..=num_lines`.
+pub fn count_in_range_base(lens_lines: &[u32], num_lines: u32) -> usize
+    requires { length lens_lines.now < 1000000000 }
+    ensures { result ≡ specs.count_in_range_spec lens_lines.now num_lines (length lens_lines.now) }
+{
+    let mut count: usize = 0;
+    let mut i: usize = 0;
+    'cnt: while i < lens_lines.len() {
+        if lens_lines[i] <= num_lines {
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}
+
+#[test]
+fn test_green_light_base() {
+    let rows: [u32; 3] = [0, 5, 12];
+    assert!(has_row_base(&rows, 0));
+    assert!(has_row_base(&rows, 5));
+    assert!(!has_row_base(&rows, 3));
+    assert!(count_in_range_base(&rows, 10) == 2);
+}
